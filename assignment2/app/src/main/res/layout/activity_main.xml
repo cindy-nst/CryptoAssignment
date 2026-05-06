@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0A0A0F">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <!-- Title -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="CryptoKit"
+            android:textColor="#00E5FF"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:paddingTop="24dp"
+            android:paddingBottom="4dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SHA-256 · ECDSA P-256 · Local"
+            android:textColor="#6B6B8A"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:paddingBottom="24dp"/>
+
+        <!-- SHA-256 SECTION -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SHA-256 HASH"
+            android:textColor="#7C4DFF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp"/>
+
+        <EditText
+            android:id="@+id/etHashInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter text to hash"
+            android:textColor="#E8E8F0"
+            android:background="@drawable/input_bg"
+            android:padding="14dp"
+            android:textSize="14sp"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:layout_marginBottom="10dp"/>
+
+        <Button
+            android:id="@+id/btnHash"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="HASH"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#7C4DFF"
+            android:layout_marginBottom="10dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SHA-256 Digest (HEX)"
+            android:textColor="#6B6B8A"
+            android:textSize="11sp"
+            android:paddingBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/tvHashOutput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="— waiting for input —"
+            android:textColor="#00E5FF"
+            android:textSize="12sp"
+            android:background="@drawable/output_bg"
+            android:padding="14dp"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="6dp"/>
+
+        <Button
+            android:id="@+id/btnCopyHash"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="Copy Hash"
+            android:textSize="12sp"
+            android:textColor="#00E5FF"
+            android:backgroundTint="#1A1A26"
+            android:layout_marginBottom="24dp"/>
+
+        <!-- KEY GENERATION SECTION -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ECDSA P-256 KEY GENERATION"
+            android:textColor="#7C4DFF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp"/>
+
+        <Button
+            android:id="@+id/btnGenKey"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="GENERATE KEYPAIR"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#7C4DFF"
+            android:layout_marginBottom="10dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Public Key (HEX)"
+            android:textColor="#6B6B8A"
+            android:textSize="11sp"
+            android:paddingBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/tvPublicKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="— generate a keypair —"
+            android:textColor="#00E5FF"
+            android:textSize="11sp"
+            android:background="@drawable/output_bg"
+            android:padding="14dp"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="6dp"/>
+
+        <Button
+            android:id="@+id/btnCopyPubKey"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="Copy Public Key"
+            android:textSize="12sp"
+            android:textColor="#00E5FF"
+            android:backgroundTint="#1A1A26"
+            android:layout_marginBottom="10dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Private Key (HEX)"
+            android:textColor="#6B6B8A"
+            android:textSize="11sp"
+            android:paddingBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/tvPrivateKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="— generate a keypair —"
+            android:textColor="#00E5FF"
+            android:textSize="11sp"
+            android:background="@drawable/output_bg"
+            android:padding="14dp"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="6dp"/>
+
+        <Button
+            android:id="@+id/btnCopyPrivKey"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="Copy Private Key"
+            android:textSize="12sp"
+            android:textColor="#00E5FF"
+            android:backgroundTint="#1A1A26"
+            android:layout_marginBottom="24dp"/>
+
+        <!-- SIGN SECTION -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="SIGN MESSAGE"
+            android:textColor="#7C4DFF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp"/>
+
+        <EditText
+            android:id="@+id/etSignInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Enter message to sign"
+            android:textColor="#E8E8F0"
+            android:background="@drawable/input_bg"
+            android:padding="14dp"
+            android:textSize="14sp"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:layout_marginBottom="10dp"/>
+
+        <Button
+            android:id="@+id/btnSign"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="SIGN"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#7C4DFF"
+            android:layout_marginBottom="10dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Signature (HEX · r||s)"
+            android:textColor="#6B6B8A"
+            android:textSize="11sp"
+            android:paddingBottom="4dp"/>
+
+        <TextView
+            android:id="@+id/tvSignOutput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="— sign a message —"
+            android:textColor="#00E5FF"
+            android:textSize="11sp"
+            android:background="@drawable/output_bg"
+            android:padding="14dp"
+            android:fontFamily="monospace"
+            android:layout_marginBottom="6dp"/>
+
+        <Button
+            android:id="@+id/btnCopySign"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:text="Copy Signature"
+            android:textSize="12sp"
+            android:textColor="#00E5FF"
+            android:backgroundTint="#1A1A26"
+            android:layout_marginBottom="24dp"/>
+
+        <!-- VERIFY SECTION -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="VERIFY SIGNATURE"
+            android:textColor="#7C4DFF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:paddingBottom="8dp"/>
+
+        <EditText
+            android:id="@+id/etVerifyPubKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Public key hex (130 chars, starts with 04)"
+            android:textColor="#E8E8F0"
+            android:background="@drawable/input_bg"
+            android:padding="14dp"
+            android:textSize="12sp"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:layout_marginBottom="10dp"/>
+
+        <EditText
+            android:id="@+id/etVerifyMessage"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Original message"
+            android:textColor="#E8E8F0"
+            android:background="@drawable/input_bg"
+            android:padding="14dp"
+            android:textSize="14sp"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:layout_marginBottom="10dp"/>
+
+        <EditText
+            android:id="@+id/etVerifySig"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Signature hex (128 chars)"
+            android:textColor="#E8E8F0"
+            android:background="@drawable/input_bg"
+            android:padding="14dp"
+            android:textSize="12sp"
+            android:inputType="textMultiLine"
+            android:minLines="2"
+            android:layout_marginBottom="10dp"/>
+
+        <Button
+            android:id="@+id/btnVerify"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="VERIFY"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#7C4DFF"
+            android:layout_marginBottom="10dp"/>
+
+        <TextView
+            android:id="@+id/tvVerifyResult"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:padding="16dp"
+            android:visibility="gone"
+            android:layout_marginBottom="40dp"/>
+
+    </LinearLayout>
+</ScrollView>

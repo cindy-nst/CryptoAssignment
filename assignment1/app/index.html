@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoKit — SHA-256 & ECDSA P-256</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: #2a2a40;
+    --accent: #00e5ff;
+    --accent2: #7c4dff;
+    --valid: #00e676;
+    --invalid: #ff1744;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glow orbs */
+  body::after {
+    content: '';
+    position: fixed;
+    top: -200px;
+    right: -200px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(124,77,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .logo-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0,229,255,0.3);
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .subtitle {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 6px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .tab:hover { color: var(--text); background: var(--surface2); }
+
+  .tab.active {
+    background: linear-gradient(135deg, var(--accent2), #5c35cc);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(124,77,255,0.4);
+  }
+
+  /* Panels */
+  .panel { display: none; animation: fadeUp 0.4s ease both; }
+  .panel.active { display: block; }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .card:hover { border-color: rgba(0,229,255,0.2); }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Form elements */
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  textarea, input[type="text"] {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    padding: 14px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    resize: vertical;
+  }
+
+  textarea:focus, input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,255,0.1);
+  }
+
+  textarea { min-height: 80px; }
+
+  .field-group { margin-bottom: 20px; }
+
+  /* Output fields */
+  .output-wrap {
+    position: relative;
+    margin-top: 8px;
+  }
+
+  .output {
+    width: 100%;
+    background: rgba(0,229,255,0.04);
+    border: 1px solid rgba(0,229,255,0.15);
+    border-radius: 8px;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 14px 50px 14px 16px;
+    word-break: break-all;
+    min-height: 50px;
+    transition: all 0.3s;
+  }
+
+  .output.empty { color: var(--muted); border-color: var(--border); background: var(--bg); }
+
+  .copy-btn {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-family: var(--mono);
+    transition: all 0.2s;
+  }
+
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+  .copy-btn.copied { color: var(--valid); border-color: var(--valid); }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    border: none;
+    border-radius: 8px;
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent2), #5c35cc);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(124,77,255,0.4);
+  }
+
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(124,77,255,0.5); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  /* Status badges */
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-top: 16px;
+  }
+
+  .status-valid {
+    background: rgba(0,230,118,0.1);
+    border: 1px solid rgba(0,230,118,0.4);
+    color: var(--valid);
+    animation: pulse-green 0.5s ease;
+  }
+
+  .status-invalid {
+    background: rgba(255,23,68,0.1);
+    border: 1px solid rgba(255,23,68,0.4);
+    color: var(--invalid);
+    animation: pulse-red 0.5s ease;
+  }
+
+  .status-error {
+    background: rgba(255,152,0,0.1);
+    border: 1px solid rgba(255,152,0,0.4);
+    color: #ff9800;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Error banner */
+  .no-crypto-banner {
+    background: rgba(255,23,68,0.1);
+    border: 1px solid var(--invalid);
+    color: var(--invalid);
+    padding: 16px 20px;
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 13px;
+    margin-bottom: 24px;
+    display: none;
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+
+  /* Key grid */
+  .key-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .key-grid { grid-template-columns: 1fr; } }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse-green {
+    0% { box-shadow: 0 0 0 0 rgba(0,230,118,0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(0,230,118,0); }
+    100% { box-shadow: 0 0 0 0 rgba(0,230,118,0); }
+  }
+  @keyframes pulse-red {
+    0% { box-shadow: 0 0 0 0 rgba(255,23,68,0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(255,23,68,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,23,68,0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  /* Footer */
+  footer {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 60px;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div class="logo-tag">Web Crypto API · P-256 · SHA-256</div>
+    <h1>CryptoKit</h1>
+    <p class="subtitle">Local · Browser-native · No dependencies</p>
+  </header>
+
+  <div id="no-crypto-banner" class="no-crypto-banner">
+    ⚠ Web Crypto API unavailable. Open this file over HTTPS or in a modern browser (Chrome, Firefox, Edge).
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('hash')">SHA-256 Hash</button>
+    <button class="tab" onclick="switchTab('keygen')">Key Generation</button>
+    <button class="tab" onclick="switchTab('sign')">Sign</button>
+    <button class="tab" onclick="switchTab('verify')">Verify</button>
+  </div>
+
+  <!-- ─── HASH PANEL ─────────────────────────────────────────── -->
+  <div id="panel-hash" class="panel active">
+    <div class="card">
+      <div class="card-title">SHA-256 Digest</div>
+      <div class="field-group">
+        <label>Plain Text Input</label>
+        <textarea id="hash-input" placeholder="Enter any text to hash…" oninput="hashRealtime()"></textarea>
+      </div>
+      <div class="field-group">
+        <label>SHA-256 Digest (HEX)</label>
+        <div class="output-wrap">
+          <div id="hash-output" class="output empty">— waiting for input —</div>
+          <button class="copy-btn" onclick="copyField('hash-output', this)">COPY</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── KEY GEN PANEL ───────────────────────────────────────── -->
+  <div id="panel-keygen" class="panel">
+    <div class="card">
+      <div class="card-title">ECDSA P-256 Key Pair</div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:20px; line-height:1.6;">
+        Generates a fresh keypair using <code style="color:var(--accent);font-family:var(--mono)">crypto.subtle.generateKey</code> with the P-256 curve. Keys exist only in this browser session.
+      </p>
+      <button class="btn btn-primary" id="btn-keygen" onclick="generateKeypair()">
+        <span id="keygen-label">Generate Keypair</span>
+      </button>
+
+      <div id="keygen-results" style="display:none; margin-top:28px;">
+        <div class="divider"></div>
+        <div class="key-grid">
+          <div class="field-group">
+            <label>Public Key (HEX · uncompressed 04||X||Y)</label>
+            <div class="output-wrap">
+              <div id="pubkey-output" class="output"></div>
+              <button class="copy-btn" onclick="copyField('pubkey-output', this)">COPY</button>
+            </div>
+          </div>
+          <div class="field-group">
+            <label>Private Key Scalar (HEX)</label>
+            <div class="output-wrap">
+              <div id="privkey-output" class="output"></div>
+              <button class="copy-btn" onclick="copyField('privkey-output', this)">COPY</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── SIGN PANEL ─────────────────────────────────────────── -->
+  <div id="panel-sign" class="panel">
+    <div class="card">
+      <div class="card-title">Sign Message</div>
+
+      <div id="sign-no-key" style="background:rgba(255,152,0,0.08);border:1px solid rgba(255,152,0,0.3);border-radius:8px;padding:14px 18px;margin-bottom:20px;font-size:13px;color:#ff9800;font-family:var(--mono);display:none;">
+        ⚠ No keypair loaded — go to Key Generation first.
+      </div>
+
+      <div class="field-group">
+        <label>Message to Sign</label>
+        <textarea id="sign-input" placeholder="Enter the message to sign…"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-sign" onclick="signMessage()">
+          <span id="sign-label">Sign Message</span>
+        </button>
+      </div>
+
+      <div class="field-group" style="margin-top:24px;">
+        <label>Signature (HEX · raw r||s P1363)</label>
+        <div class="output-wrap">
+          <div id="sign-output" class="output empty">— sign a message to see the signature —</div>
+          <button class="copy-btn" onclick="copyField('sign-output', this)">COPY</button>
+        </div>
+      </div>
+
+      <div id="sign-autofill" style="display:none;margin-top:12px;">
+        <button class="btn btn-secondary" onclick="autofillVerify()" style="font-size:12px;padding:10px 18px;">
+          → Send to Verify Tab
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── VERIFY PANEL ───────────────────────────────────────── -->
+  <div id="panel-verify" class="panel">
+    <div class="card">
+      <div class="card-title">Verify Signature</div>
+
+      <div class="field-group">
+        <label>Public Key (HEX · 130 chars, starts with 04)</label>
+        <textarea id="verify-pubkey" placeholder="04abc123…" style="min-height:60px;"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Message (plain text)</label>
+        <textarea id="verify-message" placeholder="The original signed message…" style="min-height:60px;"></textarea>
+      </div>
+
+      <div class="field-group">
+        <label>Signature (HEX · 128 chars)</label>
+        <textarea id="verify-sig" placeholder="r||s hex…" style="min-height:60px;"></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="btn-verify" onclick="verifySignature()">
+          <span id="verify-label">Verify</span>
+        </button>
+        <button class="btn btn-secondary" onclick="clearVerify()">Clear</button>
+      </div>
+
+      <div id="verify-result"></div>
+    </div>
+  </div>
+
+  <footer>CryptoKit · All cryptography runs in your browser · No data leaves this page</footer>
+</div>
+
+<script>
+// ──────────────────────────────────────────────────────────────
+// State
+// ──────────────────────────────────────────────────────────────
+let currentPrivKey = null;   // CryptoKey
+let currentPubKey  = null;   // CryptoKey
+let currentPubHex  = '';
+let lastSigHex     = '';
+let lastSignedMsg  = '';
+
+// ──────────────────────────────────────────────────────────────
+// Utilities
+// ──────────────────────────────────────────────────────────────
+function bufToHex(buf) {
+  return Array.from(new Uint8Array(buf))
+    .map(b => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function hexToBuf(hex) {
+  if (hex.length % 2 !== 0) throw new Error('Hex string has odd length');
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes[i / 2] = parseInt(hex.slice(i, i + 2), 16);
+  }
+  return bytes.buffer;
+}
+
+function isValidHex(str) {
+  return /^[0-9a-fA-F]+$/.test(str);
+}
+
+function te(str) {
+  return new TextEncoder().encode(str);
+}
+
+// ──────────────────────────────────────────────────────────────
+// Tab switching
+// ──────────────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+  const tabs = ['hash', 'keygen', 'sign', 'verify'];
+  document.querySelectorAll('.tab')[tabs.indexOf(name)].classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+
+  if (name === 'sign') updateSignKeyWarning();
+}
+
+// ──────────────────────────────────────────────────────────────
+// SHA-256
+// ──────────────────────────────────────────────────────────────
+let hashTimeout = null;
+
+function hashRealtime() {
+  clearTimeout(hashTimeout);
+  hashTimeout = setTimeout(runHash, 120);
+}
+
+async function runHash() {
+  const input = document.getElementById('hash-input').value;
+  const el = document.getElementById('hash-output');
+  const digest = await crypto.subtle.digest('SHA-256', te(input));
+  const hex = bufToHex(digest);
+  el.textContent = hex;
+  el.classList.remove('empty');
+}
+
+// Auto-hash on load (empty string)
+(async () => {
+  const digest = await crypto.subtle.digest('SHA-256', te(''));
+  const el = document.getElementById('hash-output');
+  el.textContent = bufToHex(digest);
+  el.classList.remove('empty');
+})();
+
+// ──────────────────────────────────────────────────────────────
+// Key Generation
+// ──────────────────────────────────────────────────────────────
+async function generateKeypair() {
+  const btn = document.getElementById('btn-keygen');
+  const label = document.getElementById('keygen-label');
+  label.innerHTML = '<span class="spinner"></span> Generating…';
+  btn.disabled = true;
+
+  try {
+    const kp = await crypto.subtle.generateKey(
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      true,
+      ['sign', 'verify']
+    );
+
+    // Export public key as raw (65 bytes: 04||X||Y)
+    const pubRaw = await crypto.subtle.exportKey('raw', kp.publicKey);
+    currentPubHex = bufToHex(pubRaw);
+
+    // Export private key as PKCS#8 and extract the 32-byte scalar
+    const privPkcs8 = await crypto.subtle.exportKey('pkcs8', kp.privateKey);
+    // PKCS#8 DER for P-256: fixed 36-byte header, then 32-byte scalar in an OCTET STRING
+    // Structure: SEQUENCE { version, algID, OCTET STRING { ECPrivateKey { version, privateKey OCTET STRING } } }
+    // The raw scalar starts at byte offset 36 in the standard P-256 PKCS#8 encoding
+    const privBytes = new Uint8Array(privPkcs8);
+    const privHex = bufToHex(privBytes.slice(36, 68).buffer);
+
+    currentPrivKey = kp.privateKey;
+    currentPubKey  = kp.publicKey;
+
+    document.getElementById('pubkey-output').textContent  = currentPubHex;
+    document.getElementById('privkey-output').textContent = privHex;
+    document.getElementById('keygen-results').style.display = 'block';
+  } catch (e) {
+    alert('Key generation failed: ' + e.message);
+  } finally {
+    label.textContent = 'Regenerate Keypair';
+    btn.disabled = false;
+  }
+
+  updateSignKeyWarning();
+}
+
+// ──────────────────────────────────────────────────────────────
+// Sign
+// ──────────────────────────────────────────────────────────────
+function updateSignKeyWarning() {
+  const warn = document.getElementById('sign-no-key');
+  const btn  = document.getElementById('btn-sign');
+  if (!currentPrivKey) {
+    warn.style.display = 'block';
+    btn.disabled = true;
+  } else {
+    warn.style.display = 'none';
+    btn.disabled = false;
+  }
+}
+
+async function signMessage() {
+  const msg = document.getElementById('sign-input').value;
+  const label = document.getElementById('sign-label');
+  const outEl = document.getElementById('sign-output');
+  label.innerHTML = '<span class="spinner"></span> Signing…';
+  document.getElementById('btn-sign').disabled = true;
+
+  try {
+    const sigBuf = await crypto.subtle.sign(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      currentPrivKey,
+      te(msg)
+    );
+    lastSigHex   = bufToHex(sigBuf);
+    lastSignedMsg = msg;
+    outEl.textContent = lastSigHex;
+    outEl.classList.remove('empty');
+    document.getElementById('sign-autofill').style.display = 'block';
+  } catch (e) {
+    outEl.textContent = 'Error: ' + e.message;
+    outEl.classList.add('empty');
+  } finally {
+    label.textContent = 'Sign Message';
+    document.getElementById('btn-sign').disabled = false;
+  }
+}
+
+function autofillVerify() {
+  document.getElementById('verify-pubkey').value  = currentPubHex;
+  document.getElementById('verify-message').value = lastSignedMsg;
+  document.getElementById('verify-sig').value     = lastSigHex;
+  document.getElementById('verify-result').innerHTML = '';
+  switchTab('verify');
+}
+
+// ──────────────────────────────────────────────────────────────
+// Verify
+// ──────────────────────────────────────────────────────────────
+async function verifySignature() {
+  const pubHex = document.getElementById('verify-pubkey').value.trim().toLowerCase();
+  const msg    = document.getElementById('verify-message').value;
+  const sigHex = document.getElementById('verify-sig').value.trim().toLowerCase();
+  const resEl  = document.getElementById('verify-result');
+  const label  = document.getElementById('verify-label');
+
+  resEl.innerHTML = '';
+
+  // ── Validation ──
+  if (!pubHex || !sigHex) {
+    resEl.innerHTML = badge('error', '⚠ Public key and signature are required.');
+    return;
+  }
+  if (pubHex.length !== 130 || !pubHex.startsWith('04') || !isValidHex(pubHex)) {
+    resEl.innerHTML = badge('error', '⚠ Invalid public key — must be 130 hex chars starting with 04.');
+    return;
+  }
+  if (sigHex.length !== 128 || !isValidHex(sigHex)) {
+    resEl.innerHTML = badge('error', '⚠ Invalid signature — must be 128 hex chars (raw r||s P1363 format).');
+    return;
+  }
+
+  label.innerHTML = '<span class="spinner"></span> Verifying…';
+  document.getElementById('btn-verify').disabled = true;
+
+  try {
+    const importedKey = await crypto.subtle.importKey(
+      'raw',
+      hexToBuf(pubHex),
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify']
+    );
+
+    const valid = await crypto.subtle.verify(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      importedKey,
+      hexToBuf(sigHex),
+      te(msg)
+    );
+
+    resEl.innerHTML = valid
+      ? badge('valid',   '✓ VALID — Signature verified successfully.')
+      : badge('invalid', '✗ INVALID — Signature does not match.');
+  } catch (e) {
+    resEl.innerHTML = badge('error', '⚠ Verification error: ' + e.message);
+  } finally {
+    label.textContent = 'Verify';
+    document.getElementById('btn-verify').disabled = false;
+  }
+}
+
+function badge(type, text) {
+  const cls = type === 'valid' ? 'status-valid' : type === 'invalid' ? 'status-invalid' : 'status-error';
+  return `<div class="status-badge ${cls}">${text}</div>`;
+}
+
+function clearVerify() {
+  ['verify-pubkey','verify-message','verify-sig'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('verify-result').innerHTML = '';
+}
+
+// ──────────────────────────────────────────────────────────────
+// Copy to clipboard
+// ──────────────────────────────────────────────────────────────
+async function copyField(id, btn) {
+  const text = document.getElementById(id).textContent.trim();
+  if (!text || text.startsWith('—')) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    btn.textContent = 'DONE ✓';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 1500);
+  } catch {
+    // Fallback
+    const el = document.getElementById(id);
+    const range = document.createRange();
+    range.selectNode(el);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    document.execCommand('copy');
+    window.getSelection().removeAllRanges();
+  }
+}
+
+// ──────────────────────────────────────────────────────────────
+// Availability check
+// ──────────────────────────────────────────────────────────────
+if (!window.crypto || !window.crypto.subtle) {
+  document.getElementById('no-crypto-banner').style.display = 'block';
+  document.querySelectorAll('.btn').forEach(b => b.disabled = true);
+}
+
+updateSignKeyWarning();
+</script>
+</body>
+</html>
